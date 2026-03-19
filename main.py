@@ -42,18 +42,27 @@ from database.badges_db import (   # ← add
 )
 from fastapi import WebSocket, WebSocketDisconnect  # ← update
 from tools.websocket_manager import manager          # ← add
-from database.redis_db import (                      # ← add
-    create_battle_room, get_battle_room,
-    update_battle_room, create_study_group,
-    get_study_group, update_study_group,
-    set_cache, get_cache, test_redis
-)
+try:
+    from database.redis_db import (
+        create_battle_room, get_battle_room,
+        update_battle_room, create_study_group,
+        get_study_group, update_study_group,
+        set_cache, get_cache, test_redis
+    )
+    REDIS_AVAILABLE = True
+except Exception:
+    REDIS_AVAILABLE = False
 from agents.mcq_agent import generate_mcq
 import uuid
-from celery_app import celery_app                              # ← add
-from tasks.notification_tasks import send_welcome_email        # ← add
-from tasks.badge_tasks import check_badges_for_user            # ← add
-from tasks.streak_tasks import update_user_streak
+
+try:
+    from celery_app import celery_app
+    from tasks.notification_tasks import send_welcome_email
+    from tasks.badge_tasks import check_badges_for_user
+    from tasks.streak_tasks import update_user_streak
+    CELERY_AVAILABLE = True
+except Exception:
+    CELERY_AVAILABLE = False
 
 load_dotenv()
 
@@ -61,7 +70,7 @@ app = FastAPI(title="AI Study Genius 🎓")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000","https://ai-study-genius-frontend.vercel.app"],
     allow_methods=["*"],
     allow_headers=["*"],
     allow_credentials=True,
