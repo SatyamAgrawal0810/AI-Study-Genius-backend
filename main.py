@@ -466,6 +466,8 @@ def get_streak_route(current_user=Depends(get_current_user), db: Session = Depen
     }
 @app.get("/redis-test")
 def redis_test():
+    if not REDIS_AVAILABLE:
+        return {"status": "Redis Not Available ❌"}
     if test_redis():
         return {"status": "Redis Connected! ✅"}
     return {"status": "Redis Not Connected! ❌"}
@@ -622,15 +624,6 @@ async def group_websocket(websocket: WebSocket, group_id: str, user_id: int):
             "type": "member_left",
             "user_id": user_id
         })
-
-@app.post("/auth/signup")
-def signup(request: SignupRequest, db: Session = Depends(get_db)):
-    user = create_user(db, request.name, request.email, request.password)
-    if not user:
-        raise HTTPException(status_code=400, detail="Email already exists!")
-    # Background mein welcome email bhejo
-    send_welcome_email.delay(user.id, user.email, user.name)
-    return {"message": "Account created!", "user": {"id": user.id, "name": user.name, "email": user.email}}
 
 # Celery Status Check
 @app.get("/celery-status")
